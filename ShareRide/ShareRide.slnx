@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="src/ShareRide.API/ShareRide.API.csproj" />
+  <Project Path="src/ShareRide.Application/ShareRide.Application.csproj" />
+  <Project Path="src/ShareRide.Domain/ShareRide.Domain.csproj" />
+  <Project Path="src/ShareRide.Infrastructure/ShareRide.Infrastructure.csproj" />
+</Solution>
