@@ -4,7 +4,8 @@ PostgreSQL + PostGIS, EF Core (Npgsql + NetTopologySuite) ile.
 
 ## Genel kurallar
 
-- **Soft delete:** Hiçbir kayıt fiziksel olarak silinmez. Her tabloda `IsDeleted` (bool) ve `DeletedAt` (timestamptz, null) bulunur. Ortak kolonlar bir base entity'de tutulacak, EF Core'da global query filter ile silinmiş kayıtlar otomatik gizlenecek.
+- **Ortak kolonlar (BaseEntity):** Her tabloda `CreatedAt` (timestamptz, UTC), `IsDeleted` (bool) ve `DeletedAt` (timestamptz, null) bulunur. Tablo tanımlarında tekrar yazılmaz. "Yüklenme" ve "gönderilme" zamanı da `CreatedAt`'tir.
+- **Soft delete:** Hiçbir kayıt fiziksel olarak silinmez, `IsDeleted` / `DeletedAt` ile işaretlenir. Ortak kolonlar bir base entity'de tutulacak, EF Core'da global query filter ile silinmiş kayıtlar otomatik gizlenecek.
 - **KVKK:** Soft delete edilmiş kişisel veriler (konum, mesaj, dekont, kimlik) belirli bir süre sonra kalıcı olarak silinecek veya anonimleştirilecek. Bunun için zamanlanmış bir iş yazılacak (süre henüz belirlenmedi).
 - **Konum:** Koordinatlar ayrı lat/lng kolonlarında değil, sadece PostGIS `geography` tiplerinde tutulur. Eşleştirme hesapları (mesafe, rota üzerinde olma) veritabanında PostGIS fonksiyonlarıyla yapılır. Google Maps sadece adres → koordinat ve rota çizgisi üretmek için kullanılır.
 - **Zamanlar:** Tüm zaman kolonları `timestamptz`.
@@ -22,7 +23,6 @@ PostgreSQL + PostGIS, EF Core (Npgsql + NetTopologySuite) ile.
 | Email | text | UNIQUE |
 | PhoneNumber | text | UNIQUE |
 | IsEmailVerified | bool | İlk kod doğrulandığında true |
-| CreatedAt | timestamptz | |
 
 Giriş şifresizdir: kullanıcı e-postasına gelen kodla giriş yapar (ileride SMS'e geçilecek). Kayıt formu gönderildiğinde kullanıcı `IsEmailVerified = false` olarak oluşturulur.
 
@@ -35,7 +35,6 @@ Giriş şifresizdir: kullanıcı e-postasına gelen kodla giriş yapar (ileride 
 | ExpiresAt | timestamptz | |
 | AttemptCount | int | Yanlış deneme sayısı, limit aşılınca kod geçersiz |
 | UsedAt | timestamptz, null | null = kullanılmamış |
-| CreatedAt | timestamptz | |
 
 ### RideApps
 | Kolon | Tip | Kısıt / Not |
@@ -60,17 +59,22 @@ Sadece ruhsatlı taksi uygulamaları eklenir.
 | DepartureTime | timestamptz | Anlık talepte oluşturulma anı, ileri tarihli talepte seçilen zaman |
 | IsScheduled | bool | false = anlık "şimdi partner bul", true = ileri tarihli |
 | Status | enum | `Searching`, `Matched`, `Completed`, `Cancelled` |
-| CreatedAt | timestamptz | |
 
 Konum kolonlarına GiST index konacak. Eski talepler ayrı bir "süresi doldu" durumu yerine eşleştirme sorgusunda `DepartureTime` filtresiyle dışarıda kalır.
 
 ### RideRideApps (ara tablo)
 | Kolon | Tip | Kısıt / Not |
 |---|---|---|
-| RideId | FK → Rides | PK (RideId, RideAppId) |
+| Id | PK | Ara tablonun da kendi Id'si var |
+| RideId | FK → Rides | |
 | RideAppId | FK → RideApps | |
 
-Kullanıcı bir talep için birden fazla taksi uygulaması seçebilir.
+- Kullanıcı bir talep için birden fazla taksi uygulaması seçebilir.
+- Aynı uygulama aynı talebe iki kez eklenemez:
+  ```sql
+  CREATE UNIQUE INDEX ... ON "RideRideApps" ("RideId", "RideAppId") WHERE "IsDeleted" = false;
+  ```
+- C#'ta ayrı bir entity (`RideRideApp`). Sadece Ride (aggregate root) tarafından oluşturulur.
 
 ### MatchedRides
 | Kolon | Tip | Kısıt / Not |
@@ -80,7 +84,6 @@ Kullanıcı bir talep için birden fazla taksi uygulaması seçebilir.
 | Ride2Id | FK → Rides | |
 | Status | enum | `Active`, `Completed`, `Cancelled` |
 | CancelledByUserId | FK → Users, null | |
-| CreatedAt | timestamptz | |
 | CompletedAt | timestamptz, null | |
 | CancelledAt | timestamptz, null | |
 
@@ -105,9 +108,10 @@ Kullanıcı bir talep için birden fazla taksi uygulaması seçebilir.
 | MatchedRideId | FK → MatchedRides | |
 | UserId | FK → Users | Dekontu yükleyen |
 | FilePath | text | Dosya diskte/depolamada, burada sadece yolu |
-| UploadedAt | timestamptz | |
 
 - Kullanıcı yanlış dosya yüklerse yenisini yükleyebilir. Eskisi soft delete edilir.
+- Eşleşme tamamlandıktan sonra da (24 saat içinde) dekont **değiştirilebilir**. Yeni dekont eklenemez, sadece mevcut olan değiştirilir.
+- Dekontu ekleme ve eşleşmeyi tamamlama `MatchedRide.AddReceipt(...)` üzerinden yapılır (Receipt, MatchedRide aggregate'inin parçası).
 - Her kullanıcının her eşleşmede tek geçerli dekontu olur:
   ```sql
   CREATE UNIQUE INDEX ... ON "Receipts" ("MatchedRideId", "UserId") WHERE "IsDeleted" = false;
@@ -119,7 +123,6 @@ Kullanıcı bir talep için birden fazla taksi uygulaması seçebilir.
 |---|---|---|
 | Id | PK | |
 | MatchedRideId | FK → MatchedRides | UNIQUE (1-1) |
-| CreatedAt | timestamptz | |
 
 Sohbetin açık olup olmadığı ayrı kolonda tutulmaz: `MatchedRides.Status = Active` ise mesaj atılabilir, değilse atılamaz. Mesajlar kullanıcıya değil sohbete gider, böylece 3 kişilik eşleşmede yapı değişmez.
 
@@ -130,7 +133,6 @@ Sohbetin açık olup olmadığı ayrı kolonda tutulmaz: `MatchedRides.Status = 
 | ChatId | FK → Chats | |
 | SenderUserId | FK → Users | |
 | Content | text | |
-| SentAt | timestamptz | |
 
 Gönderim kodu SignalR aşamasında yazılacak, tablo şimdiden tasarımda.
 
