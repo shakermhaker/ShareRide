@@ -1,5 +1,6 @@
 ﻿using ShareRide.Domain.Common;
 using ShareRide.Domain.Enums;
+using ShareRide.Domain.Errors;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -36,10 +37,10 @@ namespace ShareRide.Domain.Entities
             ArgumentNullException.ThrowIfNull(ride2);
 
             if (ride1.Id == ride2.Id)
-                throw new ArgumentException("Bir talep kendisiyle eşleşemez.");
+                throw new DomainException(DomainErrors.MatchedRide.SameRide);
 
             if (ride1.UserId == ride2.UserId)
-                throw new ArgumentException("Bir kullanıcı kendi talebiyle eşleşemez.");
+                throw new DomainException(DomainErrors.MatchedRide.SameUser);
 
             ride1.MarkAsMatched();
             ride2.MarkAsMatched();
@@ -59,7 +60,7 @@ namespace ShareRide.Domain.Entities
         public void Cancel(Guid cancelledByUserId)
         {
             if (Status != MatchedRideStatus.Active)
-                throw new InvalidOperationException("Sadece aktif bir eşleşme iptal edilebilir.");
+                throw new DomainException(DomainErrors.MatchedRide.NotActive);
 
             Ride cancelling, other;
             if (cancelledByUserId == Ride1.UserId)
@@ -67,7 +68,7 @@ namespace ShareRide.Domain.Entities
             else if (cancelledByUserId == Ride2.UserId)
                 (cancelling, other) = (Ride2, Ride1);
             else
-                throw new InvalidOperationException("Bu kullanıcı eşleşmenin bir tarafı değil.");
+                throw new DomainException(DomainErrors.MatchedRide.NotParticipant);
 
             cancelling.Cancel();
             other.ReturnToSearching();
@@ -81,7 +82,7 @@ namespace ShareRide.Domain.Entities
         {
 
             if (!IsParticipant(userId))
-                throw new InvalidOperationException("Bu kullanıcı eşleşmenin bir tarafı değil.");
+                throw new DomainException(DomainErrors.MatchedRide.NotParticipant);
 
             var current = _receipts.SingleOrDefault(r => r.UserId == userId && !r.IsDeleted);
 
@@ -93,14 +94,14 @@ namespace ShareRide.Domain.Entities
                 case MatchedRideStatus.Completed:
                     // Tamamlanmış eşleşmede sadece mevcut dekont değiştirilebilir.
                     if (current is null)
-                        throw new InvalidOperationException("Değiştirilecek bir dekont yok.");
+                        throw new DomainException(DomainErrors.Receipt.NothingToReplace);
 
                     if (DateTime.UtcNow > CompletedAt!.Value + ReceiptCorrectionWindow)
-                        throw new InvalidOperationException("Dekont değiştirme süresi doldu.");
+                        throw new DomainException(DomainErrors.Receipt.CorrectionWindowExpired);
                     break;
 
                 default:
-                    throw new InvalidOperationException("İptal edilmiş bir eşleşmeye dekont eklenemez.");
+                    throw new DomainException(DomainErrors.MatchedRide.Cancelled);
             }
 
             current?.SoftDelete();

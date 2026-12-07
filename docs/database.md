@@ -23,6 +23,7 @@ PostgreSQL + PostGIS, EF Core (Npgsql + NetTopologySuite) ile.
 | Email | text | UNIQUE |
 | PhoneNumber | text | UNIQUE |
 | IsEmailVerified | bool | İlk kod doğrulandığında true |
+| PreferredLanguage | enum (text + CHECK) | `Tr`, `En`. Kayıtta tarayıcı dilinden gelir, kullanıcı değiştirebilir. Sunucunun gönderdiği e-posta/bildirimlerin dili |
 
 Giriş şifresizdir: kullanıcı e-postasına gelen kodla giriş yapar (ileride SMS'e geçilecek). Kayıt formu gönderildiğinde kullanıcı `IsEmailVerified = false` olarak oluşturulur.
 

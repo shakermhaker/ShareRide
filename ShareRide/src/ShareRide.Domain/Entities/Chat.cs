@@ -1,5 +1,6 @@
 ﻿using ShareRide.Domain.Common;
 using ShareRide.Domain.Enums;
+using ShareRide.Domain.Errors;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -21,10 +22,10 @@ namespace ShareRide.Domain.Entities
         public Message SendMessage(Guid senderUserId, string content)
         {
             if (MatchedRide.Status != MatchedRideStatus.Active)
-                throw new InvalidOperationException("Eşleşme aktif değil, mesaj gönderilemez.");
+                throw new DomainException(DomainErrors.MatchedRide.NotActive);
 
             if (!MatchedRide.IsParticipant(senderUserId))
-                throw new InvalidOperationException("Bu kullanıcı sohbetin bir tarafı değil.");
+                throw new DomainException(DomainErrors.MatchedRide.NotParticipant);
 
             return new Message(Id, senderUserId, content);
         }

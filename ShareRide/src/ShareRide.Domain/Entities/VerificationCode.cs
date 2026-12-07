@@ -1,4 +1,5 @@
 ﻿using ShareRide.Domain.Common;
+using ShareRide.Domain.Errors;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -24,7 +25,7 @@ namespace ShareRide.Domain.Entities
             ArgumentException.ThrowIfNullOrWhiteSpace(codeHash);
 
             if (expiresAt <= DateTime.UtcNow)
-                throw new ArgumentException("Kodun bitiş zamanı gelecekte olmalı.");
+                throw new DomainException(DomainErrors.VerificationCode.ExpiryInPast);
 
             UserId = userId;
             CodeHash = codeHash;
@@ -39,7 +40,7 @@ namespace ShareRide.Domain.Entities
         public void RegisterFailedAttempt()
         {
             if (!CanBeUsed())
-                throw new InvalidOperationException("Bu kod artık kullanılamaz.");
+                throw new DomainException(DomainErrors.VerificationCode.NotUsable);
 
             AttemptCount++;
         }
@@ -47,7 +48,7 @@ namespace ShareRide.Domain.Entities
         public void MarkAsUsed()
         {
             if (!CanBeUsed())
-                throw new InvalidOperationException("Bu kod artık kullanılamaz.");
+                throw new DomainException(DomainErrors.VerificationCode.NotUsable);
 
             UsedAt = DateTime.UtcNow;
         }

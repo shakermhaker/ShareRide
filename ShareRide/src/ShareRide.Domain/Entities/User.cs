@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using ShareRide.Domain.Enums;
 
 namespace ShareRide.Domain.Entities
 {
@@ -12,11 +13,12 @@ namespace ShareRide.Domain.Entities
         public string Email { get; private set; } = default!;
         public string PhoneNumber { get; private set; } = default!;
         public bool IsEmailVerified { get; private set; }
+        public Language PreferredLanguage { get; private set; }
 
         // EF Core veritabanından okurken bu constructor'ı kullanır.
         private User() { }
 
-        public User(string firstName, string lastName, string email, string phoneNumber)
+        public User(string firstName, string lastName, string email, string phoneNumber, Language preferredLanguage)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(firstName);
             ArgumentException.ThrowIfNullOrWhiteSpace(lastName);
@@ -27,11 +29,17 @@ namespace ShareRide.Domain.Entities
             LastName = lastName.Trim();
             Email = email.Trim().ToLowerInvariant();
             PhoneNumber = phoneNumber.Trim();
+            PreferredLanguage = preferredLanguage;
         }
 
         public void VerifyEmail()
         {
             IsEmailVerified = true;
+        }
+
+        public void ChangeLanguage(Language language)
+        {
+            PreferredLanguage = language;
         }
     }
 }

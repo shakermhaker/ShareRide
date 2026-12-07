@@ -1,6 +1,7 @@
 ﻿using NetTopologySuite.Geometries;
 using ShareRide.Domain.Common;
 using ShareRide.Domain.Enums;
+using ShareRide.Domain.Errors;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -49,14 +50,14 @@ namespace ShareRide.Domain.Entities
             ArgumentException.ThrowIfNullOrWhiteSpace(dropoffAddress);
 
             if (pickupLocation.SRID != Srid || dropoffLocation.SRID != Srid || route.SRID != Srid)
-                throw new ArgumentException($"Konumlar SRID {Srid} olmalı.");
+                throw new DomainException(DomainErrors.Ride.InvalidSrid);
 
             if (scheduledDepartureTime.HasValue && scheduledDepartureTime.Value <= DateTime.UtcNow)
-                throw new ArgumentException("İleri tarihli talebin zamanı gelecekte olmalı.");
+                throw new DomainException(DomainErrors.Ride.DepartureTimeInPast);
 
             var appIds = rideAppIds.Distinct().ToList();
             if (appIds.Count == 0)
-                throw new ArgumentException("En az bir taksi uygulaması seçilmeli.");
+                throw new DomainException(DomainErrors.Ride.NoRideAppSelected);
 
             UserId = userId;
             PickupLocation = pickupLocation;
@@ -78,7 +79,7 @@ namespace ShareRide.Domain.Entities
         public void MarkAsMatched()
         {
             if (Status != RideStatus.Searching)
-                throw new InvalidOperationException("Sadece partner arayan bir talep eşleşebilir.");
+                throw new DomainException(DomainErrors.Ride.NotSearching);
 
             Status = RideStatus.Matched;
         }
@@ -87,7 +88,7 @@ namespace ShareRide.Domain.Entities
         public void ReturnToSearching()
         {
             if (Status != RideStatus.Matched)
-                throw new InvalidOperationException("Sadece eşleşmiş bir talep yeniden aramaya dönebilir.");
+                throw new DomainException(DomainErrors.Ride.NotMatched);
 
             Status = RideStatus.Searching;
         }
@@ -95,7 +96,7 @@ namespace ShareRide.Domain.Entities
         public void Complete()
         {
             if (Status != RideStatus.Matched)
-                throw new InvalidOperationException("Sadece eşleşmiş bir talep tamamlanabilir.");
+                throw new DomainException(DomainErrors.Ride.NotMatched);
 
             Status = RideStatus.Completed;
         }
@@ -103,7 +104,7 @@ namespace ShareRide.Domain.Entities
         public void Cancel()
         {
             if (Status is RideStatus.Completed or RideStatus.Cancelled)
-                throw new InvalidOperationException("Tamamlanmış ya da iptal edilmiş talep iptal edilemez.");
+                throw new DomainException(DomainErrors.Ride.AlreadyFinished);
 
             Status = RideStatus.Cancelled;
         }

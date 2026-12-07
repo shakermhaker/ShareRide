@@ -1,4 +1,5 @@
 ﻿using ShareRide.Domain.Common;
+using ShareRide.Domain.Errors;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -25,7 +26,7 @@ namespace ShareRide.Domain.Entities
 
             content = content.Trim();
             if (content.Length > MaxLength)
-                throw new ArgumentException($"Mesaj en fazla {MaxLength} karakter olabilir.");
+                throw new DomainException(DomainErrors.Message.TooLong);
 
             ChatId = chatId;
             SenderUserId = senderUserId;
