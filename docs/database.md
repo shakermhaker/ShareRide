@@ -18,12 +18,14 @@ PostgreSQL + PostGIS, EF Core (Npgsql + NetTopologySuite) ile.
 | Kolon | Tip | Kısıt / Not |
 |---|---|---|
 | Id | PK | |
-| FirstName | text | Eşleşen kişiye gösterilen tek bilgi |
-| LastName | text | Sadece kayıtta alınır, kimseye gösterilmez |
-| Email | text | UNIQUE |
-| PhoneNumber | text | UNIQUE |
+| FirstName | varchar(100) | Eşleşen kişiye gösterilen tek bilgi |
+| LastName | varchar(100) | Sadece kayıtta alınır, kimseye gösterilmez |
+| Email | varchar(254) | UNIQUE (silinmemişler arasında) |
+| PhoneNumber | varchar(20) | UNIQUE (silinmemişler arasında) |
 | IsEmailVerified | bool | İlk kod doğrulandığında true |
 | PreferredLanguage | enum (text + CHECK) | `Tr`, `En`. Kayıtta tarayıcı dilinden gelir, kullanıcı değiştirebilir. Sunucunun gönderdiği e-posta/bildirimlerin dili |
+
+E-posta ve telefon unique index'leri `WHERE "IsDeleted" = false` filtrelidir: Hesabını silen kişi aynı bilgilerle tekrar kayıt olabilir.
 
 Giriş şifresizdir: kullanıcı e-postasına gelen kodla giriş yapar (ileride SMS'e geçilecek). Kayıt formu gönderildiğinde kullanıcı `IsEmailVerified = false` olarak oluşturulur.
 
@@ -41,7 +43,7 @@ Giriş şifresizdir: kullanıcı e-postasına gelen kodla giriş yapar (ileride 
 | Kolon | Tip | Kısıt / Not |
 |---|---|---|
 | Id | PK, int | |
-| Name | text | UNIQUE (Martı, Uber, Yandex Go…) |
+| Name | varchar(50) | UNIQUE (Martı, Uber, Yandex Go…) |
 
 Sadece ruhsatlı taksi uygulamaları eklenir.
 
