@@ -11,12 +11,16 @@ namespace ShareRide.Domain.Entities
         public string FirstName { get; private set; } = default!;
         public string LastName { get; private set; } = default!;
         public string Email { get; private set; } = default!;
+
         public string PhoneNumber { get; private set; } = default!;
         public bool IsEmailVerified { get; private set; }
         public Language PreferredLanguage { get; private set; }
 
         // EF Core veritabanından okurken bu constructor'ı kullanır.
         private User() { }
+
+        public static string NormalizeEmail(string email) => email.Trim().ToLowerInvariant(); // e posta adresini normalize etmek için yazıldı email ile user aratırken de aynı
+        // kurallar ile aratmamız gerekeceği için fonksiyon olarak yazdıldı.
 
         public User(string firstName, string lastName, string email, string phoneNumber, Language preferredLanguage)
         {
@@ -27,7 +31,7 @@ namespace ShareRide.Domain.Entities
 
             FirstName = firstName.Trim();
             LastName = lastName.Trim();
-            Email = email.Trim().ToLowerInvariant();
+            Email = NormalizeEmail(email);
             PhoneNumber = phoneNumber.Trim();
             PreferredLanguage = preferredLanguage;
         }

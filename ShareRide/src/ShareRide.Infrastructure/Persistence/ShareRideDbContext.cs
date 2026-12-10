@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using ShareRide.Application.Abstractions.Persistence;
 using ShareRide.Domain.Entities;
 using System;
 using System.Collections.Generic;
@@ -6,7 +7,7 @@ using System.Text;
 
 namespace ShareRide.Infrastructure.Persistence
 {
-    public class ShareRideDbContext(DbContextOptions<ShareRideDbContext> options) : DbContext(options)
+    public class ShareRideDbContext(DbContextOptions<ShareRideDbContext> options) : DbContext(options), IUnitOfWork
     {
         public DbSet<User> Users => Set<User>();
         public DbSet<VerificationCode> VerificationCodes => Set<VerificationCode>();

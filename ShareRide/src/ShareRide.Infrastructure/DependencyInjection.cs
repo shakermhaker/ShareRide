@@ -1,7 +1,9 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using ShareRide.Application.Abstractions.Persistence;
 using ShareRide.Infrastructure.Persistence;
+using ShareRide.Infrastructure.Persistence.Repositories;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -20,6 +22,10 @@ namespace ShareRide.Infrastructure
             services.AddDbContext<ShareRideDbContext>(options =>
             //UseNetTopologySuite Point ve LineString tiplerini kullanabilmek için 
                 options.UseNpgsql(connectionString, npgsql => npgsql.UseNetTopologySuite()));
+            services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<ShareRideDbContext>());
+            services.AddScoped<IUserRepository, UserRepository>();
+            services.AddScoped<IVerificationCodeRepository, VerificationCodeRepository>();//birisi senden IVerificationCodeRepository isterse VerificationCodeRepository veriyoruz.
+                                                                                          //yani interface ile classı eşleştiriyoruz.
 
             return services;
         }
