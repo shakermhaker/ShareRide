@@ -10,5 +10,6 @@ namespace ShareRide.Application.Abstractions.Persistence
         Task<bool> EmailExistsAsync(string email, CancellationToken cancellationToken = default);
         Task<bool> PhoneNumberExistsAsync(string phoneNumber, CancellationToken cancellationToken = default);
         void Add(User user);
+        Task<User?> GetByEmailAsync(string email, CancellationToken cancellationToken = default);
     }
 }

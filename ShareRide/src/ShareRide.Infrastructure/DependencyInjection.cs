@@ -36,6 +36,7 @@ namespace ShareRide.Infrastructure
             services.AddSingleton<IVerificationCodeService>(new VerificationCodeService(verificationCodeSecret)); //Singleton bir tane oluşturuyor
                                                                                                                   //bundan çünkü her istekte farklı olmayacak 
             services.AddSingleton<ITokenService>(new TokenService(jwtOptions));
+            services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
             services.AddScoped<IEmailSender, ConsoleEmailSender>();
             services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<ShareRideDbContext>());
             services.AddScoped<IUserRepository, UserRepository>();

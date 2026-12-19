@@ -16,5 +16,8 @@ namespace ShareRide.Infrastructure.Persistence.Repositories
             dbContext.Users.AnyAsync(u => u.PhoneNumber == phoneNumber, cancellationToken);
 
         public void Add(User user) => dbContext.Users.Add(user);//bu void bisey returnlemiyoz zaten
+
+        public Task<User?> GetByEmailAsync(string email, CancellationToken cancellationToken = default) =>
+            dbContext.Users.FirstOrDefaultAsync(u => u.Email == email, cancellationToken);
     }
 }

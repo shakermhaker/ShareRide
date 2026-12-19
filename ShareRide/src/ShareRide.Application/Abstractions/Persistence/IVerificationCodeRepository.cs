@@ -8,5 +8,6 @@ namespace ShareRide.Application.Abstractions.Persistence
     public interface IVerificationCodeRepository
     {
         void Add(VerificationCode verificationCode);
+        Task<VerificationCode?> GetLatestByUserIdAsync(Guid userId, CancellationToken cancellationToken = default);
     }
 }

@@ -55,7 +55,7 @@ Giriş şifresizdir: kullanıcı e-postasına gelen kodla giriş yapar (ileride 
 - Access token (JWT, 15 dk) veritabanında tutulmaz. Refresh token iptal edilebilsin diye tutulur.
 - Her refresh'te rotation: o cihazın satırı `RevokedAt` ile iptal edilir, yeni satır eklenir. Diğer cihazlar etkilenmez.
 - Çıkış: o cihazın satırı iptal. Tüm cihazlardan çıkış / hesap silme: kullanıcının tüm aktif satırları iptal.
-- İki token da HttpOnly + Secure cookie. Refresh cookie'sinin `Path`'i sadece refresh endpoint'i.
+- İki token da HttpOnly + Secure cookie. Refresh cookie'sinin `Path`'i `/api/auth`: sadece auth endpoint'lerine (refresh, logout) gider, diğer isteklerde dolaşmaz.
 - IP adresi saklanmaz (KVKK). DeviceInfo aydınlatma metninde belirtilmeli.
 
 ### RideApps

@@ -14,6 +14,13 @@ namespace ShareRide.Application.Common.Errors
 
             public static readonly Error PhoneNumberAlreadyExists =
                 Error.Conflict("User.PhoneNumberAlreadyExists", "This phone number is already registered.");
+
+            
+        }
+        public static class Auth
+        {
+            public static readonly Error InvalidCode =
+                Error.Validation("Auth.InvalidCode", "The code is invalid or has expired.");
         }
     }
 }

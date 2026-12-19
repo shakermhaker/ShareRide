@@ -1,5 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using ShareRide.Application.Features.Auth.Register;
+using ShareRide.Application.Features.Auth.RequestCode;
+using ShareRide.Application.Features.Auth.VerifyCode;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -11,6 +13,8 @@ namespace ShareRide.Application
         public static IServiceCollection AddApplication(this IServiceCollection services)
         {
             services.AddScoped<RegisterUserHandler>();
+            services.AddScoped<RequestCodeHandler>();
+            services.AddScoped<VerifyCodeHandler>();
             return services;
         }
     }
