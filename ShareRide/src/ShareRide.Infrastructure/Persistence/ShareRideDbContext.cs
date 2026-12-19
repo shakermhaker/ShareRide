@@ -18,6 +18,7 @@ namespace ShareRide.Infrastructure.Persistence
         public DbSet<Receipt> Receipts => Set<Receipt>();
         public DbSet<Chat> Chats => Set<Chat>();
         public DbSet<Message> Messages => Set<Message>();
+        public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

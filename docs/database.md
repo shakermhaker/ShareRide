@@ -39,6 +39,25 @@ Giriş şifresizdir: kullanıcı e-postasına gelen kodla giriş yapar (ileride 
 | AttemptCount | int | Yanlış deneme sayısı, limit aşılınca kod geçersiz |
 | UsedAt | timestamptz, null | null = kullanılmamış |
 
+- Kod 6 haneli, 10 dakika geçerli, en fazla 5 yanlış deneme (`VerificationCode.Lifetime`, `MaxAttempts`).
+- Hash: HMAC-SHA256, gizli anahtar User Secrets'ta. 6 haneli kodun sadece 1 milyon olasılığı olduğu için anahtarsız hash denenerek kırılabilirdi.
+
+### RefreshTokens
+| Kolon | Tip | Kısıt / Not |
+|---|---|---|
+| Id | PK | |
+| UserId | FK → Users | Normal index (unique değil): her oturum/cihaz ayrı satır |
+| TokenHash | text | UNIQUE. SHA-256 (token 32 rastgele byte, anahtar gerekmez). Refresh isteğinde bununla aranır |
+| ExpiresAt | timestamptz | Oluşturulma + 30 gün |
+| RevokedAt | timestamptz, null | null = aktif |
+| DeviceInfo | varchar(512), null | Ham User-Agent. Okunabilir hale getirme gösterim anında yapılır |
+
+- Access token (JWT, 15 dk) veritabanında tutulmaz. Refresh token iptal edilebilsin diye tutulur.
+- Her refresh'te rotation: o cihazın satırı `RevokedAt` ile iptal edilir, yeni satır eklenir. Diğer cihazlar etkilenmez.
+- Çıkış: o cihazın satırı iptal. Tüm cihazlardan çıkış / hesap silme: kullanıcının tüm aktif satırları iptal.
+- İki token da HttpOnly + Secure cookie. Refresh cookie'sinin `Path`'i sadece refresh endpoint'i.
+- IP adresi saklanmaz (KVKK). DeviceInfo aydınlatma metninde belirtilmeli.
+
 ### RideApps
 | Kolon | Tip | Kısıt / Not |
 |---|---|---|
@@ -144,6 +163,7 @@ Gönderim kodu SignalR aşamasında yazılacak, tablo şimdiden tasarımda.
 ```mermaid
 erDiagram
     Users ||--o{ VerificationCodes : "doğrulama kodları"
+    Users ||--o{ RefreshTokens : "oturumlar"
     Users ||--o{ Rides : "oluşturur"
     Rides ||--|{ RideRideApps : ""
     RideApps ||--o{ RideRideApps : ""
@@ -168,4 +188,5 @@ erDiagram
 - [ ] Eşleştirme mesafeleri (X, Y) ve zaman pencereleri (anlık / ileri tarihli).
 - [ ] KVKK saklama süresi ve kalıcı silme/anonimleştirme işi.
 - [ ] Doğrulanmamış kullanıcıları temizleme işi.
-- [ ] VerificationCodes: kod süresi ve deneme limiti.
+- [x] VerificationCodes: kod süresi ve deneme limiti (10 dk, 5 deneme).
+- [ ] Süresi geçmiş / iptal edilmiş RefreshTokens satırlarını temizleme işi.
