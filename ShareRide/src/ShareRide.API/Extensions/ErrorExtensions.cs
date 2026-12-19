@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using ShareRide.API.Contracts;
 using ShareRide.Domain.Errors;
 
 namespace ShareRide.API.Extensions
@@ -16,7 +17,7 @@ namespace ShareRide.API.Extensions
         };
 
         public static IActionResult ToActionResult(this Error error) =>
-            new ObjectResult(new { code = error.Code, message = error.Message })
+            new ObjectResult(new ErrorResponse(error.Code, error.Message))
             {
                 StatusCode = error.Type.ToStatusCode()
             };
