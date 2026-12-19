@@ -21,6 +21,7 @@ namespace ShareRide.Domain.Entities
 
         public static string NormalizeEmail(string email) => email.Trim().ToLowerInvariant(); // e posta adresini normalize etmek için yazıldı email ile user aratırken de aynı
         // kurallar ile aratmamız gerekeceği için fonksiyon olarak yazdıldı.
+        public static string NormalizePhoneNumber(string phoneNumber) => phoneNumber.Trim();
 
         public User(string firstName, string lastName, string email, string phoneNumber, Language preferredLanguage)
         {
@@ -32,7 +33,7 @@ namespace ShareRide.Domain.Entities
             FirstName = firstName.Trim();
             LastName = lastName.Trim();
             Email = NormalizeEmail(email);
-            PhoneNumber = phoneNumber.Trim();
+            PhoneNumber = NormalizePhoneNumber(phoneNumber);
             PreferredLanguage = preferredLanguage;
         }
 

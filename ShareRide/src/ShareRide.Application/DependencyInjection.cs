@@ -1,7 +1,8 @@
-﻿using System;
+﻿using Microsoft.Extensions.DependencyInjection;
+using ShareRide.Application.Features.Auth.Register;
+using System;
 using System.Collections.Generic;
 using System.Text;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace ShareRide.Application
 {
@@ -9,7 +10,7 @@ namespace ShareRide.Application
     {
         public static IServiceCollection AddApplication(this IServiceCollection services)
         {
-            
+            services.AddScoped<RegisterUserHandler>();
             return services;
         }
     }

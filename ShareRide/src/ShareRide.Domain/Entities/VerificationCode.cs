@@ -9,6 +9,7 @@ namespace ShareRide.Domain.Entities
     public class VerificationCode : BaseEntity
     {
         public const int MaxAttempts = 5;
+        public static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(10);
 
         public Guid UserId { get; private set; }
         public User User { get; private set; } = default!;

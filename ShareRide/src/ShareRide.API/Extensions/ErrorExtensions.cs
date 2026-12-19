@@ -1,0 +1,24 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using ShareRide.Domain.Errors;
+
+namespace ShareRide.API.Extensions
+{
+    public static class ErrorExtensions
+    {   
+        //return ederken if şuysa buysa yerine .ToStatusCode() kullanmak için yazıldı
+        public static int ToStatusCode(this ErrorType type) => type switch
+        {
+            ErrorType.Validation => StatusCodes.Status400BadRequest,
+            ErrorType.Conflict => StatusCodes.Status409Conflict,
+            ErrorType.Forbidden => StatusCodes.Status403Forbidden,
+            ErrorType.NotFound => StatusCodes.Status404NotFound,
+            _ => StatusCodes.Status500InternalServerError
+        };
+
+        public static IActionResult ToActionResult(this Error error) =>
+            new ObjectResult(new { code = error.Code, message = error.Message })
+            {
+                StatusCode = error.Type.ToStatusCode()
+            };
+    }
+}
