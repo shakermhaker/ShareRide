@@ -27,11 +27,15 @@ namespace ShareRide.Infrastructure
             var verificationCodeSecret = configuration["VerificationCode:SecretKey"]
                 ?? throw new InvalidOperationException("Configuration 'VerificationCode:SecretKey' was not found.");
 
+            var jwtOptions = configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()
+                ?? throw new InvalidOperationException("Configuration section 'Jwt' was not found.");
+
             services.AddDbContext<ShareRideDbContext>(options =>
             //UseNetTopologySuite Point ve LineString tiplerini kullanabilmek için 
                 options.UseNpgsql(connectionString, npgsql => npgsql.UseNetTopologySuite()));
             services.AddSingleton<IVerificationCodeService>(new VerificationCodeService(verificationCodeSecret)); //Singleton bir tane oluşturuyor
                                                                                                                   //bundan çünkü her istekte farklı olmayacak 
+            services.AddSingleton<ITokenService>(new TokenService(jwtOptions));
             services.AddScoped<IEmailSender, ConsoleEmailSender>();
             services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<ShareRideDbContext>());
             services.AddScoped<IUserRepository, UserRepository>();
