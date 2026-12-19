@@ -7,6 +7,8 @@ using System.Text;
 
 namespace ShareRide.Infrastructure.Email
 {
+
+    //sadece burayı değiştirerek kosnola değil resend veya smpt servisine geçebilirim harika
     internal sealed class ConsoleEmailSender(ILogger<ConsoleEmailSender> logger) : IEmailSender
     {
         public Task SendVerificationCodeAsync(

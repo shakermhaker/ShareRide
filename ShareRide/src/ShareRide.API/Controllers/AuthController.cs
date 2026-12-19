@@ -1,13 +1,16 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.IdentityModel.JsonWebTokens;
 using ShareRide.API.Authentication;
 using ShareRide.API.Contracts.Auth;
 using ShareRide.API.Extensions;
+using ShareRide.Application.Common.Errors;
+using ShareRide.Application.Features.Auth.Logout;
+using ShareRide.Application.Features.Auth.Refresh;
 using ShareRide.Application.Features.Auth.Register;
 using ShareRide.Application.Features.Auth.RequestCode;
 using ShareRide.Application.Features.Auth.VerifyCode;
 using System.Security.Claims;
-using Microsoft.IdentityModel.JsonWebTokens;
 
 namespace ShareRide.API.Controllers
 {
@@ -16,7 +19,9 @@ namespace ShareRide.API.Controllers
     public sealed class AuthController(
         RegisterUserHandler registerUserHandler,
         RequestCodeHandler requestCodeHandler,
-        VerifyCodeHandler verifyCodeHandler) : ControllerBase
+        VerifyCodeHandler verifyCodeHandler,
+        RefreshHandler refreshHandler,
+        LogoutHandler logoutHandler) : ControllerBase
     {
         //CancellationToken otomatik .net dolduruyo
         [HttpPost("register")]
@@ -46,7 +51,7 @@ namespace ShareRide.API.Controllers
         [HttpPost("verify-code")]
         public async Task<IActionResult> VerifyCode(VerifyCodeRequest request, CancellationToken cancellationToken)
         {
-            var userAgent = Request.Headers.UserAgent.ToString();
+            var userAgent = GetUserAgent();
             var command = new VerifyCodeCommand(
                 request.Email,
                 request.Code,
@@ -66,5 +71,48 @@ namespace ShareRide.API.Controllers
             Ok(new { userId = User.FindFirstValue(JwtRegisteredClaimNames.Sub) });
 
 
+        [HttpPost("refresh")]
+        public async Task<IActionResult> Refresh(CancellationToken cancellationToken)
+        {
+            var refreshToken = Request.Cookies[AuthCookies.RefreshToken];
+            if (string.IsNullOrEmpty(refreshToken))
+                return ApplicationErrors.Auth.InvalidRefreshToken.ToActionResult();
+
+            var result = await refreshHandler.Handle(new RefreshCommand(refreshToken, GetUserAgent()), cancellationToken);
+            if (result.IsFailure)
+            {
+                AuthCookies.Delete(Response);
+                return result.Error!.ToActionResult();
+            }
+
+            AuthCookies.Append(Response, result.Value);
+            return NoContent();
+        }
+
+        [HttpPost("logout")]
+        public async Task<IActionResult> Logout(CancellationToken cancellationToken)
+        {
+            await logoutHandler.Handle(new LogoutCommand(Request.Cookies[AuthCookies.RefreshToken]), cancellationToken);
+            AuthCookies.Delete(Response);
+            return NoContent();
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+        private string? GetUserAgent()
+        {
+            var userAgent = Request.Headers.UserAgent.ToString();
+            return string.IsNullOrWhiteSpace(userAgent) ? null : userAgent;
+        }
     }
 }

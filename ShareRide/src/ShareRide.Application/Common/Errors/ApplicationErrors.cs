@@ -21,6 +21,8 @@ namespace ShareRide.Application.Common.Errors
         {
             public static readonly Error InvalidCode =
                 Error.Validation("Auth.InvalidCode", "The code is invalid or has expired.");
+            public static readonly Error InvalidRefreshToken =
+                Error.Unauthorized("Auth.InvalidRefreshToken", "The session has expired. Please sign in again.");
         }
     }
 }
