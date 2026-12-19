@@ -1,0 +1,39 @@
+:root {
+  /* Design tokens (Claude Design'dan) */
+  --color-ink: #0E1116;
+  --color-ink-hover: #3A4150;
+  --color-text-muted: #4A5160;
+  --color-placeholder: #5B6270;
+  --color-surface: #FFFFFF;
+  --color-field: #F3F4F6;
+  --color-border: #E3E6EA;
+  --color-border-strong: #C9CED6;
+  --color-accent: #C6F432;
+
+  --font-body: 'Inter Variable', system-ui, sans-serif;
+  --font-heading: 'Space Grotesk Variable', system-ui, sans-serif;
+
+  --radius-field: 12px;
+  --radius-button: 14px;
+
+  font-family: var(--font-body);
+  color: var(--color-ink);
+  background: var(--color-surface);
+  -webkit-font-smoothing: antialiased;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+#root {
+  max-width: 430px;
+  min-height: 100svh;
+  margin: 0 auto;
+}
