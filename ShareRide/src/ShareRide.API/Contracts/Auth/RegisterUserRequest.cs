@@ -10,5 +10,6 @@ namespace ShareRide.API.Contracts.Auth
         [Required, MaxLength(100)] string LastName,
         [Required, EmailAddress, MaxLength(254)] string Email,
         [Required, Phone, MaxLength(20)] string PhoneNumber,
-        [Required] Language? PreferredLanguage);
+        [Required] Language? PreferredLanguage,
+        [Required] bool? AcceptTerms);
 }

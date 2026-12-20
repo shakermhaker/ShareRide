@@ -16,6 +16,12 @@ namespace ShareRide.Domain.Entities
         public bool IsEmailVerified { get; private set; }
         public Language PreferredLanguage { get; private set; }
 
+        // Kullanım Koşulları kabulü ve gösterilen aydınlatma metni sürümü (KVKK ispatı için).
+        // Bu kolonlar eklenmeden önce oluşan kullanıcılarda null.
+        public int? TermsVersion { get; private set; }
+        public DateTime? TermsAcceptedAt { get; private set; }
+        public int? PrivacyNoticeVersion { get; private set; }
+
         // EF Core veritabanından okurken bu constructor'ı kullanır.
         private User() { }
 
@@ -40,6 +46,17 @@ namespace ShareRide.Domain.Entities
         public void VerifyEmail()
         {
             IsEmailVerified = true;
+        }
+
+        // Kayıtta ve ileride metin sürümü değiştiğinde yeniden kabul için kullanılır.
+        public void AcceptTerms(int termsVersion, int privacyNoticeVersion)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(termsVersion);
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(privacyNoticeVersion);
+
+            TermsVersion = termsVersion;
+            PrivacyNoticeVersion = privacyNoticeVersion;
+            TermsAcceptedAt = DateTime.UtcNow;
         }
 
         public void ChangeLanguage(Language language)

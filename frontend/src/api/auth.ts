@@ -16,6 +16,7 @@ export type RegisterUserInput = {
   email: string
   phoneNumber: string
   preferredLanguage: Language
+  acceptTerms: boolean
 }
 
 export function registerUser(input: RegisterUserInput) {

@@ -15,7 +15,8 @@ namespace ShareRide.Application.Common.Errors
             public static readonly Error PhoneNumberAlreadyExists =
                 Error.Conflict("User.PhoneNumberAlreadyExists", "This phone number is already registered.");
 
-            
+            public static readonly Error TermsNotAccepted =
+                Error.Validation("User.TermsNotAccepted", "The Terms of Use must be accepted to create an account.");
         }
         public static class Auth
         {

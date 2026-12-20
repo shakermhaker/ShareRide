@@ -10,5 +10,6 @@ namespace ShareRide.Application.Features.Auth.Register
         string LastName,
         string Email,
         string PhoneNumber,
-        Language PreferredLanguage);
+        Language PreferredLanguage,
+        bool AcceptTerms);
 }

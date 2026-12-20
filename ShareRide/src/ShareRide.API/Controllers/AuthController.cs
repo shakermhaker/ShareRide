@@ -33,7 +33,8 @@ namespace ShareRide.API.Controllers
                 request.LastName,
                 request.Email,
                 request.PhoneNumber,
-                request.PreferredLanguage!.Value);
+                request.PreferredLanguage!.Value,
+                request.AcceptTerms!.Value);
 
             var result = await registerUserHandler.Handle(command, cancellationToken);
             //NoContent 204 dönüyo başarılı ama veri dönmüyo

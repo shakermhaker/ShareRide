@@ -51,6 +51,7 @@ function RegisterPage() {
         email: form.email.trim(),
         phoneNumber: `+90${form.phoneNumber}`,
         preferredLanguage: getBrowserLanguage(),
+        acceptTerms: acceptedTerms,
       })
       navigate('/verify', { state: { email: form.email.trim() } })
     } catch (err) {
@@ -140,11 +141,14 @@ function RegisterPage() {
             onChange={(event) => setAcceptedTerms(event.target.checked)}
           />
           <span>
-            I've read the{' '}
-            <a href="#" className="font-semibold text-ink underline">Privacy Notice (KVKK)</a> and agree to the{' '}
-            <a href="#" className="font-semibold text-ink underline">Terms of Use</a>.
+            I agree to the{' '}
+            <Link to="/terms" target="_blank" className="font-semibold text-ink underline">Terms of Use</Link>.
           </span>
         </label>
+        <p className="-mt-2 text-[13px] leading-normal text-muted">
+          Learn how we process your personal data in our{' '}
+          <Link to="/privacy" target="_blank" className="font-semibold text-ink underline">Privacy Notice (KVKK)</Link>.
+        </p>
 
         {error && <p className="text-sm text-danger" role="alert">{error}</p>}
 

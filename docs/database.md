@@ -24,6 +24,11 @@ PostgreSQL + PostGIS, EF Core (Npgsql + NetTopologySuite) ile.
 | PhoneNumber | varchar(20) | UNIQUE (silinmemişler arasında) |
 | IsEmailVerified | bool | İlk kod doğrulandığında true |
 | PreferredLanguage | enum (text + CHECK) | `Tr`, `En`. Kayıtta tarayıcı dilinden gelir, kullanıcı değiştirebilir. Sunucunun gönderdiği e-posta/bildirimlerin dili |
+| TermsVersion | int, null | Kabul edilen Kullanım Koşulları sürümü |
+| TermsAcceptedAt | timestamptz, null | Kabul zamanı (KVKK/sözleşme ispatı) |
+| PrivacyNoticeVersion | int, null | Kabul sırasında gösterilen aydınlatma metni sürümü |
+
+Yasal metin sürümleri: Kullanım Koşulları kabul edilir; aydınlatma metni için onay alınmaz, sadece hangi sürümün gösterildiği tutulur. Yürürlükteki sürümler `Domain/Common/LegalDocuments.cs` içinde (frontend `src/legal/documents.ts` ile aynı olmalı). Bilerek basit tutuldu: sadece **son** kabul saklanır, geçmiş tutulmaz. Kullanıcı sayısı artınca veya açık rıza gerekince ayrı `LegalDocuments` + `UserAcceptances` tablolarına geçilecek. Kolonlar null: bu alanlar eklenmeden önce kayıt olan kullanıcılarda değer yok.
 
 E-posta ve telefon unique index'leri `WHERE "IsDeleted" = false` filtrelidir: Hesabını silen kişi aynı bilgilerle tekrar kayıt olabilir.
 
@@ -190,3 +195,5 @@ erDiagram
 - [ ] Doğrulanmamış kullanıcıları temizleme işi.
 - [x] VerificationCodes: kod süresi ve deneme limiti (10 dk, 5 deneme).
 - [ ] Süresi geçmiş / iptal edilmiş RefreshTokens satırlarını temizleme işi.
+- [ ] Yasal metinler (aydınlatma, kullanım koşulları) taslak: yayından önce hukukçu kontrolü, [köşeli parantezli] alanların doldurulması, yurt dışı aktarım (KVKK m. 9).
+- [ ] Yasal metin sürümü değişince mevcut kullanıcılardan yeniden kabul alma akışı.

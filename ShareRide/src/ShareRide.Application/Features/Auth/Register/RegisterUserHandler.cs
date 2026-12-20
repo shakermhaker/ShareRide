@@ -3,6 +3,7 @@ using ShareRide.Application.Abstractions.Email;
 using ShareRide.Application.Abstractions.Persistence;
 using ShareRide.Application.Common.Errors;
 using ShareRide.Application.Common.Results;
+using ShareRide.Domain.Common;
 using ShareRide.Domain.Entities;
 using System;
 using System.Collections.Generic;
@@ -20,6 +21,9 @@ namespace ShareRide.Application.Features.Auth.Register
         public async Task<Result> Handle(RegisterUserCommand command, CancellationToken cancellationToken = default)
         {
             // 1. Kontroller (normalleştirilmiş değerlerle)
+            if (!command.AcceptTerms)
+                return Result.Failure(ApplicationErrors.User.TermsNotAccepted);
+
             var email = User.NormalizeEmail(command.Email);
             var phoneNumber = User.NormalizePhoneNumber(command.PhoneNumber);
 
@@ -31,6 +35,7 @@ namespace ShareRide.Application.Features.Auth.Register
 
             // 2. Domain nesneleri (henüz sadece bellekte)
             var user = new User(command.FirstName, command.LastName, email, phoneNumber, command.PreferredLanguage);
+            user.AcceptTerms(LegalDocuments.CurrentTermsVersion, LegalDocuments.CurrentPrivacyNoticeVersion);
 
             var code = codeService.GenerateCode();
             var verificationCode = new VerificationCode(

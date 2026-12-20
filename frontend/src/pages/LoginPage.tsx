@@ -71,9 +71,8 @@ function LoginPage() {
       </Link>
 
       <p className="mt-auto pt-6 text-center text-xs leading-normal text-muted">
-        By continuing you agree to our{' '}
-        <a href="#" className="font-semibold text-ink underline">Terms</a> and{' '}
-        <a href="#" className="font-semibold text-ink underline">Privacy Notice</a>.
+        <Link to="/terms" className="font-semibold text-ink underline">Terms of Use</Link> ·{' '}
+        <Link to="/privacy" className="font-semibold text-ink underline">Privacy Notice (KVKK)</Link>
       </p>
     </main>
   )
