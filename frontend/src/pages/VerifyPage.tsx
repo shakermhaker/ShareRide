@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { requestCode, verifyCode } from '../api/auth'
 import { ApiError } from '../api/client'
+import Button from '../components/Button'
+import { ArrowLeftIcon } from '../components/icons'
 
 const CODE_LENGTH = 6
 const CODE_LIFETIME_MS = 10 * 60 * 1000
@@ -96,9 +98,7 @@ function VerifyForm({ email }: VerifyFormProps) {
         aria-label="Back to log in"
         className="flex size-11 items-center justify-center rounded-full bg-field"
       >
-        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
-          <path d="M15 5l-7 7 7 7" />
-        </svg>
+        <ArrowLeftIcon />
       </Link>
 
       <div className="mt-8 flex size-16 items-center justify-center rounded-[20px] bg-accent">
@@ -169,13 +169,13 @@ function VerifyForm({ email }: VerifyFormProps) {
 
         {error && <p className="mt-4 text-sm text-danger" role="alert">{error}</p>}
 
-        <button
+        <Button
           type="submit"
-          className="mt-8 flex h-14 cursor-pointer items-center justify-center rounded-button bg-ink text-base font-bold text-surface disabled:cursor-default disabled:opacity-60"
+          className="mt-8"
           disabled={isSubmitting || isExpired || code.length < CODE_LENGTH}
         >
           {isSubmitting ? 'Verifying…' : 'Verify and continue'}
-        </button>
+        </Button>
       </form>
 
       <p className="mt-5 text-center text-sm text-muted">

@@ -7,3 +7,17 @@ export function requestCode(email: string) {
 export function verifyCode(email: string, code: string) {
   return apiPost('/api/auth/verify-code', { email, code })
 }
+
+export type Language = 'Tr' | 'En'
+
+export type RegisterUserInput = {
+  firstName: string
+  lastName: string
+  email: string
+  phoneNumber: string
+  preferredLanguage: Language
+}
+
+export function registerUser(input: RegisterUserInput) {
+  return apiPost('/api/auth/register', input)
+}
