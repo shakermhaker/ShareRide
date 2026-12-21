@@ -4,6 +4,7 @@ import { requestCode, verifyCode } from '../api/auth'
 import { ApiError } from '../api/client'
 import Button from '../components/Button'
 import { ArrowLeftIcon } from '../components/icons'
+import { useAuth } from '../auth/AuthContext'
 
 const CODE_LENGTH = 6
 const CODE_LIFETIME_MS = 10 * 60 * 1000
@@ -35,6 +36,7 @@ type VerifyFormProps = {
 
 function VerifyForm({ email }: VerifyFormProps) {
   const navigate = useNavigate()
+  const { loadUser } = useAuth()
   const [code, setCode] = useState('')
   const [sentAt, setSentAt] = useState(() => Date.now())
   const [now, setNow] = useState(() => Date.now())
@@ -60,6 +62,7 @@ function VerifyForm({ email }: VerifyFormProps) {
 
     try {
       await verifyCode(email, code)
+      await loadUser()
       navigate('/', { replace: true })
     } catch (err) {
       if (err instanceof ApiError && err.code === 'Auth.InvalidCode') {

@@ -14,16 +14,55 @@ export class ApiError extends Error {
   }
 }
 
+export async function apiGet<T>(path: string): Promise<T> {
+  const response = await request('GET', path)
+  return (await response.json()) as T
+}
+
 export async function apiPost(path: string, body?: unknown): Promise<void> {
-  const response = await fetch(path, {
-    method: 'POST',
-    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  })
+  await request('POST', path, body)
+}
+
+async function request(method: string, path: string, body?: unknown): Promise<Response> {
+  let response = await send(method, path, body)
+
+  // Access token expired: refresh the session once, then repeat the request.
+  if (response.status === 401 && (await refreshSession())) {
+    response = await send(method, path, body)
+  }
 
   if (!response.ok) {
     throw await toApiError(response)
   }
+  return response
+}
+
+function send(method: string, path: string, body?: unknown) {
+  return fetch(path, {
+    method,
+    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  })
+}
+
+let refreshPromise: Promise<boolean> | null = null
+
+// Single-flight: requests that fail together share one refresh call.
+function refreshSession(): Promise<boolean> {
+  refreshPromise ??= navigator.locks
+    // The lock is shared by all tabs, so two tabs never refresh at the same time.
+    .request('auth-refresh', sendRefresh)
+    .finally(() => {
+      refreshPromise = null
+    })
+  return refreshPromise
+}
+
+async function sendRefresh(): Promise<boolean> {
+  const response = await send('POST', '/api/auth/refresh')
+  if (response.status === 401) return false
+  if (!response.ok) throw await toApiError(response)
+  return true
 }
 
 async function toApiError(response: Response): Promise<ApiError> {
