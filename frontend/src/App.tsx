@@ -7,14 +7,12 @@ import NotFoundPage from './pages/NotFoundPage'
 import RegisterPage from './pages/RegisterPage'
 import VerifyPage from './pages/VerifyPage'
 import GuestRoute from './auth/GuestRoute'
-import ProtectedRoute from './auth/ProtectedRoute'
+
 
 function App() {
   return (
     <Routes>
-      <Route element={<ProtectedRoute />}>
-        <Route path="/" element={<HomePage />} />
-      </Route>
+      <Route path="/" element={<HomePage />} />
       <Route element={<GuestRoute />}>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
