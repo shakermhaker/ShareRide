@@ -1,6 +1,8 @@
 # 06 — Session Management and the Home Screen
 
-**Started:** December 22, 2026 (in progress; completed at the end of the session)
+**Date:** December 22, 2026
+
+**Topics:** auth context, route guards, token refresh, logout, ride apps endpoint, Google Maps, device location, bottom navigation
 
 ⭐ = interview topic
 
@@ -79,5 +81,48 @@ Good candidates are read often, change rarely, and may be slightly out of date. 
 - Never use a public cache for user-specific responses.
 - `[ResponseCache]` only writes the header; it doesn't store anything on the server.
 
+---
+
+## 9. Google Maps in React
+Package: `@vis.gl/react-google-maps`.
+
+- `APIProvider` loads Google's script and shares it through Context. It wraps the whole home page, because address search will need it too.
+- `useMap()` returns the map object, so we can call `panTo` and `setZoom`.
+- `defaultCenter` is only the starting point; the user can then move the map freely.
+- `reuseMaps` keeps the same map when the page is opened again. Google counts each new map as usage.
+- `AdvancedMarker` needs a Map ID. `DEMO_MAP_ID` is only for development.
+
+### ⭐ API keys in the frontend
+- Vite puts every `VITE_` variable into the JavaScript sent to the browser. **A frontend key can't be hidden.**
+- The key is protected by **restrictions** in Google Cloud: allowed website addresses and allowed APIs. A budget alert helps to notice misuse.
+- `.env.local` keeps the key out of git. Real secrets stay on the backend.
+
+## 10. Device location
+- The browser asks for permission and answers later, so the location isn't known when the page opens.
+- Our order: show "Finding your location…", then start at the user's location. If it is refused, fails or takes over 5 seconds, start at a fallback city.
+- ⭐ `getCurrentPosition` uses callbacks. Wrapping it in `new Promise((resolve, reject) => ...)` lets us use `await`.
+- Location is personal data (KVKK). It isn't sent to our backend yet.
+
+## 11. Layout route
+`AppLayout` draws the bottom navigation once, and the page appears in its `<Outlet />` (like `_Layout.cshtml` with `@RenderBody()`).
+
+- `NavLink` knows which page is open and sets `aria-current="page"`; the active colour uses it.
+- Signed-in users see the navigation. Guests see the "Log in" button.
+- `/` is public. `/rides`, `/chats` and `/profile` are inside `ProtectedRoute`.
+- Inside a layout, a page uses `h-full` (the space it is given), not `h-svh` (the whole screen).
+
+## 12. Mistakes and lessons
+- **Quote scoped packages in PowerShell:** `npm install "@vis.gl/react-google-maps"`. Without quotes, PowerShell reads `@vis` as its own syntax and npm never runs.
+- **Unused imports** work in dev but break the build. Run `npm run lint` before each commit.
+- Headings (`<h1>`) contain only text, not form controls.
+- Small SVGs look jagged on a 100% scale monitor. An even height, so it doesn't start on a half pixel, and a slightly larger size help.
+
 ## To do later
 - Taxi app logos: a nullable column on `RideApps` (to be designed together). Store the file path, not the image itself.
+- The selected taxi apps reset when the tab changes. They must also survive the login step.
+- Before release: our own Map ID, and the privacy notice's section on data transfer abroad.
+
+---
+
+## Next step
+**From / To:** address search with Google Places and picking a point on the map. Then "Find match", which asks guests to log in.
