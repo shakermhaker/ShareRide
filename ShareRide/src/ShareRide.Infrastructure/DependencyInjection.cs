@@ -8,6 +8,7 @@ using ShareRide.Application.Features.Auth.Register;
 using ShareRide.Infrastructure.Authentication;
 using ShareRide.Infrastructure.Email;
 using ShareRide.Infrastructure.Persistence;
+using ShareRide.Infrastructure.Persistence.Queries;
 using ShareRide.Infrastructure.Persistence.Repositories;
 using System;
 using System.Collections.Generic;
@@ -40,6 +41,7 @@ namespace ShareRide.Infrastructure
             services.AddScoped<IEmailSender, ConsoleEmailSender>();
             services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<ShareRideDbContext>());
             services.AddScoped<IUserRepository, UserRepository>();
+            services.AddScoped<IRideAppQueries, RideAppQueries>();
             services.AddScoped<IVerificationCodeRepository, VerificationCodeRepository>();//birisi senden IVerificationCodeRepository isterse VerificationCodeRepository veriyoruz.
                                                                                           //yani interface ile classı eşleştiriyoruz.
 

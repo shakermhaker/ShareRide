@@ -55,7 +55,7 @@ throw new DomainException(DomainErrors.MatchedRide.NotActive);
 
 Our plan: **Domain** throws `DomainException`; **Application** returns `Result<T>` carrying an `Error` (code, not text); **API** turns both into the same JSON shape.
 
-## 3. Dependency Injection (interview-ready)
+## ⭐ 3. Dependency Injection (interview-ready)
 
 Two parts:
 1. **Injection:** a class doesn't create its dependencies with `new`; it receives them through its constructor (`ReservationManager(IReservationDal reservationDal, ...)`). It depends on an interface and doesn't know the concrete class.
@@ -83,7 +83,7 @@ Two parts:
 
 Compared to the old project: `DataAccess/Abstract/IReservationDal` moves to **Application**; `DataAccess/Concrete/EfReservationDal` and the DbContext move to **Infrastructure**. Use case classes don't need an interface each (`IReservationService` → `ReservationManager`) — an interface only makes sense when there can be more than one implementation.
 
-## 5. Repository and Unit of Work (interview-ready)
+## ⭐ 5. Repository and Unit of Work (interview-ready)
 
 ### Repository pattern
 A class that hides **how** data is stored and lets the rest of the app work with objects as if they were an in-memory collection: `GetById`, `Add`, etc. The business code says "give me this ride"; it doesn't know about SQL, EF Core or PostgreSQL.
@@ -101,7 +101,7 @@ Groups several changes into **one transaction**: either all are saved or none.
 - **One repository per aggregate root**, not per table: `IUserRepository`, `IRideRepository`, `IMatchedRideRepository`, `IMessageRepository`. No `IReceiptRepository` — receipts are saved through `MatchedRide`.
 - An `IUnitOfWork` with `SaveChangesAsync()`, implemented by the DbContext. The use case calls repositories, then saves once.
 - Read-only queries (projections to DTOs) don't need to go through aggregates.
-- Interview note: some teams skip repositories entirely because `DbSet` is already a repository and `DbContext` already a Unit of Work. The trade-off: less code vs. Application depending directly on EF Core.
+- ⭐ Interview note: some teams skip repositories entirely because `DbSet` is already a repository and `DbContext` already a Unit of Work. The trade-off: less code vs. Application depending directly on EF Core.
 
 ## 6. Infrastructure setup
 

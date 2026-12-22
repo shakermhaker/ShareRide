@@ -19,7 +19,7 @@
 ### PWA (Progressive Web App)
 Not part of React — a **web standard**. Three pieces: a **manifest** (name, icon → "Add to Home Screen"), a **service worker** (offline cache, **push notifications**), and **HTTPS**. One codebase, installable without an app store. We'll add it at the end with `vite-plugin-pwa`.
 
-### `node_modules` (interview answer)
+### ⭐ `node_modules` (interview answer)
 > The folder where `npm install` downloads the project's dependencies **and their dependencies** (transitive).
 
 | | |
@@ -131,7 +131,7 @@ const [email, setEmail] = useState('')  // ✅ React keeps it and re-renders whe
 ```
 React owns the value; every keystroke updates state. The basis of all React forms.
 
-### Object state and immutability (interview topic)
+### ⭐ Object state and immutability (interview topic)
 ```tsx
 setForm((current) => ({ ...current, [field]: value }))
 ```
@@ -233,7 +233,7 @@ Controlled email input → `requestCode(email)` → `navigate('/verify', { state
 ## 9. Emails and the "Turkish I problem"
 
 - `type="email"` rejects `ı`, `ş`, `ğ` before the `@`. Correct: providers don't allow them. The real risk is typing `ı` instead of `i` (`gmaıl.com`) → a clearer message later with i18n.
-- Backend uses `ToLowerInvariant()`. Plain `ToLower()` on a Turkish-culture server turns `"MAIL"` into `"maıl"` — the famous **Turkish I problem** (interview topic).
+- ⭐ Backend uses `ToLowerInvariant()`. Plain `ToLower()` on a Turkish-culture server turns `"MAIL"` into `"maıl"` — the famous **Turkish I problem** (interview topic).
 
 ## 10. KVKK: three different things
 

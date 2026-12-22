@@ -293,7 +293,7 @@ To see both cookies: DevTools → Network → `verify-code` → Response Headers
 |---|---|
 | Two simultaneous registrations with the same email → unique index violation → **500** | Translate PostgreSQL `23505` to `409 Conflict` in Infrastructure |
 | No rate limiting on `request-code` / `verify-code` | ASP.NET rate limiter before going live |
-| Two tabs refreshing at the same time could both succeed | Frontend "single-flight" refresh; optionally `xmin` on `RefreshToken` |
+| Two tabs refreshing at the same time (the second can get 401 and lose the session) | Solved in note 06: single-flight inside a tab + Web Locks across tabs; optionally `xmin` on `RefreshToken` |
 | Reuse detection | Revoke a device's tokens when a revoked token is used again |
 | Expired/revoked tokens and unverified users pile up | Cleanup background job (also a KVKK requirement) |
 | `ConsoleEmailSender` only logs the code | Real email provider later |
