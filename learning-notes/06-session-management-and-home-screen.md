@@ -65,3 +65,19 @@ React compares by reference, so an array in state is never changed in place. Alw
 
 ## ⭐ 7. `key` in lists
 Use a stable id from the data (`key={app.id}`). An index is only fine when the list never changes order and nothing is inserted or removed.
+
+## ⭐ 8. Caching
+Good candidates are read often, change rarely, and may be slightly out of date. The taxi app list fits.
+
+| Where | How | Saves |
+|---|---|---|
+| Browser (HTTP cache) | `Cache-Control` header, e.g. `[ResponseCache(Duration = 3600)]` | The whole request |
+| API memory | `IMemoryCache` / `HybridCache` | The database query |
+| Shared (Redis) | Distributed cache | The query, across several API servers |
+
+- **The hard part is invalidation:** after a change, clients can see old data until the cache expires.
+- Never use a public cache for user-specific responses.
+- `[ResponseCache]` only writes the header; it doesn't store anything on the server.
+
+## To do later
+- Taxi app logos: a nullable column on `RideApps` (to be designed together). Store the file path, not the image itself.
