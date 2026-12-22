@@ -83,6 +83,7 @@ function RideMap() {
     <div className="relative h-full">
       <Map
         mapId="DEMO_MAP_ID"
+        reuseMaps
         defaultCenter={myLocation ?? FALLBACK_CENTER}
         defaultZoom={myLocation ? 16 : 12}
         gestureHandling="greedy"
